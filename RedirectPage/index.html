@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome</title>
+  <meta name="robots" content="noindex, nofollow">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: #0f2419;
+      overflow: hidden;
+    }
+
+    .welcome-splash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .welcome-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('welcome-nature.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transform: scale(1.04);
+      animation: welcomeZoom 2.4s ease-out forwards;
+    }
+
+    @keyframes welcomeZoom {
+      from {
+        transform: scale(1.06);
+      }
+      to {
+        transform: scale(1);
+      }
+    }
+
+    .welcome-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(10, 25, 18, 0.35) 0%,
+        rgba(10, 25, 18, 0.58) 100%
+      );
+    }
+
+    .welcome-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 420px;
+      padding: 36px 30px 32px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+      text-align: center;
+      color: #ffffff;
+      animation: welcomeFadeUp 0.5s ease-out;
+    }
+
+    @keyframes welcomeFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .welcome-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+    }
+
+    .welcome-title {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+
+    .welcome-subtitle {
+      font-size: 14.5px;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .welcome-progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      overflow: hidden;
+    }
+
+    .welcome-progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #a7f3d0 0%, #ffffff 100%);
+      transition: width 2s linear;
+    }
+  </style>
+</head>
+<body>
+  <div class="welcome-splash" role="main" aria-label="Welcome">
+    <div class="welcome-bg"></div>
+    <div class="welcome-overlay"></div>
+    <div class="welcome-card">
+      <div class="welcome-icon" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+        </svg>
+      </div>
+      <h1 class="welcome-title">Welcome</h1>
+      <p class="welcome-subtitle">Take a breath. Preparing your experience...</p>
+      <div class="welcome-progress-track">
+        <div id="welcomeProgressFill" class="welcome-progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var fill = document.getElementById('welcomeProgressFill');
+      requestAnimationFrame(function () {
+        if (fill) fill.style.width = '100%';
+      });
+
+      var targetUrl = window.location.protocol === 'file:'
+        ? '../PlayStore/index.html'
+        : '/PlayStore/';
+
+      setTimeout(function () {
+        window.location.replace(targetUrl);
+      }, 2000);
+    })();
+  </script>
+</body>
+</html>
