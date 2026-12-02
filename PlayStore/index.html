@@ -182,7 +182,47 @@
   }
   </script>
 </head>
-<body>
+<body class="welcome-active">
+
+  <!-- ========================================================================
+       0. CLEAN NATURE WELCOME SPLASH SCREEN (2 Seconds Auto-Transition)
+       ======================================================================== -->
+  <div id="welcomeSplash" class="welcome-splash" role="dialog" aria-label="Welcome">
+    <div class="welcome-bg" style="background-image: url('assets/welcome-nature.jpg');"></div>
+    <div class="welcome-overlay"></div>
+    <div class="welcome-card">
+      <div class="welcome-icon" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+        </svg>
+      </div>
+      <h2 class="welcome-title">Welcome</h2>
+      <p class="welcome-subtitle">Take a breath. Preparing your experience...</p>
+      <div class="welcome-progress-track">
+        <div id="welcomeProgressFill" class="welcome-progress-fill"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var splash = document.getElementById('welcomeSplash');
+      var fill = document.getElementById('welcomeProgressFill');
+      if (!splash) return;
+      requestAnimationFrame(function () {
+        if (fill) fill.style.width = '100%';
+      });
+      setTimeout(function () {
+        splash.classList.add('welcome-hidden');
+        document.body.classList.remove('welcome-active');
+        setTimeout(function () {
+          if (splash && splash.parentNode) {
+            splash.parentNode.removeChild(splash);
+          }
+        }, 450);
+      }, 2000);
+    })();
+  </script>
 
   <!-- ========================================================================
        1. TOP NAVIGATION HEADER (Google Play Official Navbar)
