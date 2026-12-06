@@ -2048,14 +2048,31 @@ const AdminDashboard = ({ setAdminAuth }) => {
     }
   };
 
+  // Filter out games whose result for declareDate + declareSession is already declared
+  const getAvailableDeclareGames = () => {
+    return games.filter(g => {
+      const existing = declaredResultsList.find(
+        r => isSameMarket(r.game_name, g.games_name) &&
+             (r.date === declareDate || String(r.date).startsWith(declareDate))
+      );
+      if (declareSession === 'open') {
+        return !(existing && existing.open_panna && existing.open_digit);
+      }
+      return !(existing && existing.close_panna && existing.close_digit);
+    });
+  };
+
   const handleDeclareSubmit = async (e) => {
     e.preventDefault();
     setDeclareError('');
     setDeclareSuccess('');
 
-    const targetGame = declareSelectedGame || (games[0]?.games_name || '');
+    const availGames = getAvailableDeclareGames();
+    const targetGame = (declareSelectedGame && availGames.some(g => g.games_name === declareSelectedGame))
+      ? declareSelectedGame
+      : (availGames[0]?.games_name || '');
     if (!targetGame) {
-      setDeclareError('Please select a game');
+      setDeclareError('No undeclared game selected for this date & session.');
       return;
     }
 
@@ -2105,6 +2122,7 @@ const AdminDashboard = ({ setAdminAuth }) => {
         setDeclareOpenResult('');
         setDeclareClosePana('');
         setDeclareCloseResult('');
+        setDeclareSelectedGame('');
         fetchDeclaredResults(declareDate);
         fetchAdminCoins();
       } else {
@@ -2153,7 +2171,10 @@ const AdminDashboard = ({ setAdminAuth }) => {
   };
 
   const handlePreviewWinners = async () => {
-    const targetGame = declareSelectedGame || (games[0]?.games_name || '');
+    const availGames = getAvailableDeclareGames();
+    const targetGame = (declareSelectedGame && availGames.some(g => g.games_name === declareSelectedGame))
+      ? declareSelectedGame
+      : (availGames[0]?.games_name || '');
     if (!targetGame) {
       alert('Please select a game first');
       return;
@@ -9511,17 +9532,36 @@ const isSameMarket = (nameA, nameB) => {
 
                 <form onSubmit={handleDeclareSubmit}>
                   <div style={{ marginBottom: '16px' }}>
-                    <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'block', marginBottom: '6px' }}>Select Game *</label>
-                    <select
-                      value={declareSelectedGame || (games[0]?.games_name || '')}
-                      onChange={(e) => setDeclareSelectedGame(e.target.value)}
-                      style={{ width: '100%', padding: '10px 14px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem', color: '#495057', outline: 'none' }}
-                      required
-                    >
-                      {games.map(g => (
-                        <option key={g.id} value={g.games_name}>{g.games_name}</option>
-                      ))}
-                    </select>
+                    {(() => {
+                      const availableDeclareGames = getAvailableDeclareGames();
+                      const selectedVal = availableDeclareGames.some(g => g.games_name === declareSelectedGame)
+                        ? declareSelectedGame
+                        : (availableDeclareGames[0]?.games_name || '');
+                      return (
+                        <>
+                          <label style={{ fontSize: '0.82rem', fontWeight: '600', color: '#495057', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                            <span>Select Game *</span>
+                            <span style={{ fontSize: '0.75rem', fontWeight: '700', color: availableDeclareGames.length > 0 ? '#556ee6' : '#047857' }}>
+                              {availableDeclareGames.length > 0 ? `${availableDeclareGames.length} Pending` : '✓ All Declared'}
+                            </span>
+                          </label>
+                          <select
+                            value={selectedVal}
+                            onChange={(e) => setDeclareSelectedGame(e.target.value)}
+                            style={{ width: '100%', padding: '10px 14px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem', color: '#495057', outline: 'none' }}
+                            required
+                          >
+                            {availableDeclareGames.length === 0 ? (
+                              <option value="">-- All games declared for {declareDate} ({declareSession.toUpperCase()}) --</option>
+                            ) : (
+                              availableDeclareGames.map(g => (
+                                <option key={g.id} value={g.games_name}>{g.games_name}</option>
+                              ))
+                            )}
+                          </select>
+                        </>
+                      );
+                    })()}
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
@@ -9530,7 +9570,11 @@ const isSameMarket = (nameA, nameB) => {
                       <input
                         type="date"
                         value={declareDate}
-                        onChange={(e) => setDeclareDate(e.target.value)}
+                        onChange={(e) => {
+                          const newDate = e.target.value;
+                          setDeclareDate(newDate);
+                          fetchDeclaredResults(newDate);
+                        }}
                         style={{ width: '100%', padding: '10px 14px', borderRadius: '4px', border: '1px solid #ced4da', fontSize: '0.88rem', color: '#495057', outline: 'none' }}
                         required
                       />
