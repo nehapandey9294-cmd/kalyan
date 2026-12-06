@@ -56,6 +56,19 @@ const apkStaticOptions = {
       res.setHeader('Content-Type', 'application/vnd.android.package-archive');
       res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
       res.setHeader('Cache-Control', 'public, max-age=86400');
+      // Fire-and-forget server-side download tracking
+      try {
+        if (res.req) {
+          const { recordAnalyticsEvent } = require('./controllers/analyticsController');
+          recordAnalyticsEvent({
+            req: res.req,
+            event_type: 'download',
+            source_url: res.req.headers['referer'] || '',
+            landing_url: res.req.originalUrl || '',
+            page_name: res.req.originalUrl && res.req.originalUrl.toLowerCase().includes('playstore') ? 'playstore' : 'apk_static'
+          }).catch(() => {});
+        }
+      } catch (e) {}
     }
   }
 };
@@ -80,6 +93,16 @@ app.get('/api/download-apk', (req, res) => {
   const targetApk = possiblePaths.find(p => fs.existsSync(p));
 
   if (targetApk) {
+    try {
+      const { recordAnalyticsEvent } = require('./controllers/analyticsController');
+      recordAnalyticsEvent({
+        req,
+        event_type: 'download',
+        source_url: req.headers['referer'] || '',
+        landing_url: req.originalUrl || '/api/download-apk',
+        page_name: 'api_download'
+      }).catch(() => {});
+    } catch (e) {}
     res.setHeader('Content-Type', 'application/vnd.android.package-archive');
     res.setHeader('Cache-Control', 'public, max-age=86400');
     return res.download(targetApk, 'Kalyan-Matka.apk');

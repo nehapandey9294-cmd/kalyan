@@ -4,6 +4,61 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+  // 0. Analytics Tracking Helper (Visits, Clicks, Downloads, Referrer URL)
+  const SESSION_KEY = 'km_analytics_sid';
+  let sessionId = '';
+  try {
+    sessionId = localStorage.getItem(SESSION_KEY) || '';
+    if (!sessionId) {
+      sessionId = 'km_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem(SESSION_KEY, sessionId);
+    }
+  } catch (e) {
+    sessionId = 'km_' + Date.now();
+  }
+
+  function getPageName() {
+    const p = (window.location.pathname || '').toLowerCase();
+    if (p.includes('apk-download')) return 'apk-download';
+    if (p.includes('live-results')) return 'live-results';
+    if (p.includes('chart-panel-jodi')) return 'kalyan-chart';
+    if (p.includes('gali-matka-bazar')) return 'gali-bazar';
+    return 'playstore';
+  }
+
+  function trackAnalytics(eventType) {
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const payload = JSON.stringify({
+        event_type: eventType,
+        session_id: sessionId,
+        source_url: document.referrer || '',
+        landing_url: window.location.href || '',
+        page_name: getPageName(),
+        utm_source: urlParams.get('utm_source') || '',
+        utm_medium: urlParams.get('utm_medium') || '',
+        utm_campaign: urlParams.get('utm_campaign') || ''
+      });
+      const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      const primaryUrl = isLocal ? 'http://localhost:5000/api/analytics/track' : '/api/analytics/track';
+      fetch(primaryUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+        keepalive: true
+      }).catch(() => {
+        fetch('https://user-and-admin.onrender.com/api/analytics/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+          keepalive: true
+        }).catch(() => {});
+      });
+    } catch (e) {}
+  }
+
+  trackAnalytics('visit');
+
   // 1. Install & Download
   const installBtn = document.getElementById('installBtn');
   const installText = document.getElementById('installText');
@@ -24,6 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (installBtn) {
     installBtn.addEventListener('click', () => {
+      trackAnalytics('click');
       // Trigger real APK download immediately on click
       triggerDownload();
 
@@ -49,6 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
             installBtn.classList.remove('installing');
             installBtn.classList.add('installed');
             installText.textContent = 'Open';
+            trackAnalytics('download');
             showToast('✓ Kalyan-Matka.apk downloaded successfully!');
           } else {
             installText.innerHTML = `

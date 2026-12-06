@@ -2,21 +2,38 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://user-and-admin.onrender.com/PlayStore/</loc>
-    <lastmod>2026-11-25T09:00:00+05:30</lastmod>
+    <loc>https://kalyanmatka.website/</loc>
+    <lastmod>2026-12-06T14:25:00+05:30</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://user-and-admin.onrender.com/PlayStore/assets/logo.png</image:loc>
+      <image:loc>https://kalyanmatka.website/assets/logo.png</image:loc>
       <image:title>Kalyan Matka Official App Logo</image:title>
-      <image:caption>Kalyan Matka - Android App on Google Play Store</image:caption>
+      <image:caption>Kalyan Matka App - Live Results, Charts &amp; APK Download</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://user-and-admin.onrender.com/PlayStore/index.html</loc>
-    <lastmod>2026-11-25T09:00:00+05:30</lastmod>
-    <changefreq>daily</changefreq>
+    <loc>https://kalyanmatka.website/kalyan-matka-apk-download.html</loc>
+    <lastmod>2026-12-06T14:25:00+05:30</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
+  <url>
+    <loc>https://kalyanmatka.website/kalyan-matka-live-results.html</loc>
+    <lastmod>2026-12-06T14:25:00+05:30</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://kalyanmatka.website/kalyan-chart-panel-jodi.html</loc>
+    <lastmod>2026-12-06T14:25:00+05:30</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://kalyanmatka.website/gali-matka-bazar-results.html</loc>
+    <lastmod>2026-12-06T14:25:00+05:30</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+  </url>
 </urlset>
-

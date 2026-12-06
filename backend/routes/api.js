@@ -110,6 +110,22 @@ router.get('/app-info', async (req, res) => {
       }
     }
 
+    // Auto-track Android APK opens as 'install' event when requested from WebView/APK
+    try {
+      const ua = String(req.headers['user-agent'] || '');
+      if (req.query?.app_open === '1' || /\bwv\b|saraquiz|dalvik/i.test(ua)) {
+        const analyticsController = require('../controllers/analyticsController');
+        analyticsController.recordAnalyticsEvent({
+          req,
+          event_type: 'install',
+          session_id: req.query?.device_id || '',
+          source_url: req.headers['referer'] || 'Android App',
+          landing_url: '/api/app-info',
+          page_name: 'android_app'
+        }).catch(() => {});
+      }
+    } catch (trackErr) {}
+
     return res.json({
       success: '1',
       data: {
@@ -129,6 +145,22 @@ router.get('/app-info', async (req, res) => {
       }
     });
   } catch (err) {
+    // Auto-track Android APK opens as 'install' event when requested from WebView/APK
+    try {
+      const ua = String(req.headers['user-agent'] || '');
+      if (req.query?.app_open === '1' || /\bwv\b|saraquiz|dalvik/i.test(ua)) {
+        const analyticsController = require('../controllers/analyticsController');
+        analyticsController.recordAnalyticsEvent({
+          req,
+          event_type: 'install',
+          session_id: req.query?.device_id || '',
+          source_url: req.headers['referer'] || 'Android App',
+          landing_url: '/api/app-info',
+          page_name: 'android_app'
+        }).catch(() => {});
+      }
+    } catch (trackErr) {}
+
     return res.json({
       success: '1',
       data: {
@@ -241,6 +273,10 @@ router.get('/payment/config', paymentController.getPublicPaymentConfig);
 router.post('/payment/create-order', verifyToken, paymentController.createOrder);
 router.post('/payment/submit-fund', verifyToken, paymentController.submitUpiFundRequest);
 router.post('/payment/verify-payment', verifyToken, paymentController.verifyPayment);
+
+// Public Traffic, Click, Download & Install Analytics Tracking
+const analyticsController = require('../controllers/analyticsController');
+router.post('/analytics/track', analyticsController.trackEvent);
 
 // Background Auto Result Cron Webhook / Endpoint (Can be invoked by external crons or health checkers)
 router.get('/cron/auto-declare', async (req, res) => {

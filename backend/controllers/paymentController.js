@@ -655,24 +655,28 @@ exports.submitUpiFundRequest = async (req, res) => {
     return res.json({ success: '0', msg: 'Please enter a valid deposit amount.' });
   }
 
+  // Screenshot is required
+  if (!image || typeof image !== 'string' || image.trim() === '') {
+    return res.json({ success: '0', msg: 'Payment screenshot is required. Please upload your payment screenshot.' });
+  }
+
+  // UTR is optional; validate format only if provided
   const cleanUtr = (utr_no || '').replace(/\D/g, '').trim();
-  if (!cleanUtr) {
-    return res.json({ success: '0', msg: 'Please enter the 12-digit UTR reference number.' });
-  }
+  if (cleanUtr) {
+    if (cleanUtr.length !== 12) {
+      return res.json({
+        success: '0',
+        msg: `UTR number must be exactly 12 digits (currently ${cleanUtr.length} digits).`
+      });
+    }
 
-  if (cleanUtr.length !== 12) {
-    return res.json({
-      success: '0',
-      msg: `UTR number must be exactly 12 digits (currently ${cleanUtr.length} digits).`
-    });
-  }
-
-  // Reject dummy repeating numbers like 000000000000 or sequential numbers like 123456789012
-  if (/^(\d)\1{11}$/.test(cleanUtr) || cleanUtr === '123456789012' || cleanUtr === '012345678901') {
-    return res.json({
-      success: '0',
-      msg: 'Invalid UTR Number. Dummy or repeated numbers are not accepted.'
-    });
+    // Reject dummy repeating numbers like 000000000000 or sequential numbers like 123456789012
+    if (/^(\d)\1{11}$/.test(cleanUtr) || cleanUtr === '123456789012' || cleanUtr === '012345678901') {
+      return res.json({
+        success: '0',
+        msg: 'Invalid UTR Number. Dummy or repeated numbers are not accepted.'
+      });
+    }
   }
 
   try {
@@ -709,50 +713,53 @@ exports.submitUpiFundRequest = async (req, res) => {
       }
     }
 
-    // Check if this UTR has already been approved for another request
-    const [existingApproved] = await db.query(
-      "SELECT id FROM user_auto_deposite WHERE (CAST(txt_id AS CHAR) = ? OR txt_request = ? OR transaction_note LIKE ?) AND status = '1' LIMIT 1",
-      [cleanUtr, cleanUtr, `%${cleanUtr}%`]
-    );
-    if (existingApproved.length > 0) {
-      return res.json({
-        success: '0',
-        msg: 'This UTR number has already been used and approved for another deposit.'
-      });
-    }
+    // Check if this UTR has already been approved for another request (only if UTR provided)
+    if (cleanUtr) {
+      const [existingApproved] = await db.query(
+        "SELECT id FROM user_auto_deposite WHERE (CAST(txt_id AS CHAR) = ? OR txt_request = ? OR transaction_note LIKE ?) AND status = '1' LIMIT 1",
+        [cleanUtr, cleanUtr, `%${cleanUtr}%`]
+      );
+      if (existingApproved.length > 0) {
+        return res.json({
+          success: '0',
+          msg: 'This UTR number has already been used and approved for another deposit.'
+        });
+      }
 
-    const [existingFund] = await db.query(
-      "SELECT id FROM user_fund_request WHERE trans_details LIKE ? AND status = '1' LIMIT 1",
-      [`%${cleanUtr}%`]
-    );
-    if (existingFund.length > 0) {
-      return res.json({
-        success: '0',
-        msg: 'This UTR number has already been verified and credited.'
-      });
+      const [existingFund] = await db.query(
+        "SELECT id FROM user_fund_request WHERE trans_details LIKE ? AND status = '1' LIMIT 1",
+        [`%${cleanUtr}%`]
+      );
+      if (existingFund.length > 0) {
+        return res.json({
+          success: '0',
+          msg: 'This UTR number has already been verified and credited.'
+        });
+      }
     }
 
     let receipe_image = '';
 
-    // Handle optional screenshot upload
-    if (image && image.trim() !== '') {
-      try {
-        const uploadDir = path.join(__dirname, '..', '..', '_public_html (1)', 'uploads', 'fund');
-        if (!fs.existsSync(uploadDir)) {
-          fs.mkdirSync(uploadDir, { recursive: true });
-        }
-        const fileName = `UPI_${Date.now()}.jpg`;
-        const filePath = path.join(uploadDir, fileName);
-        const base64Data = image.replace(/^data:image\/\w+;base64,/, '');
-        fs.writeFileSync(filePath, Buffer.from(base64Data, 'base64'));
-        receipe_image = `uploads/fund/${fileName}`;
-      } catch (fErr) {
-        console.warn('Screenshot save warning:', fErr.message);
+    // Save required screenshot upload
+    try {
+      const uploadDir = path.join(__dirname, '..', '..', '_public_html (1)', 'uploads', 'fund');
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
       }
+      const fileName = `UPI_${Date.now()}.jpg`;
+      const filePath = path.join(uploadDir, fileName);
+      const base64Data = image.replace(/^data:image\/\w+;base64,/, '');
+      fs.writeFileSync(filePath, Buffer.from(base64Data, 'base64'));
+      receipe_image = `uploads/fund/${fileName}`;
+    } catch (fErr) {
+      console.warn('Screenshot save error:', fErr.message);
+      return res.json({ success: '0', msg: 'Failed to save payment screenshot. Please upload a valid image.' });
     }
 
     const currentDateStr = getISTDateStr();
-    const trans_details = `UPI: ${cleanUtr} (${upi_app || 'UPI App'})`;
+    const trans_details = cleanUtr
+      ? `UPI: ${cleanUtr} (${upi_app || 'UPI App'})`
+      : `UPI: Screenshot (${upi_app || 'UPI App'})`;
 
     // 1. Insert into user_fund_request for Admin verification
     await db.query(
@@ -763,24 +770,34 @@ exports.submitUpiFundRequest = async (req, res) => {
 
     // 2. Insert or update user_auto_deposite so Admin sees it in Auto Deposit tab
     const todayDateTime = getISTDateTimeStr();
-    const autoNote = `Auto UPI (${upi_app || 'UPI App'}) | UTR: ${cleanUtr}`;
-    const txtReq = order_id || `UPI_${cleanUtr}`;
+    const autoNote = cleanUtr
+      ? `Auto UPI (${upi_app || 'UPI App'}) | UTR: ${cleanUtr}`
+      : `Auto UPI (${upi_app || 'UPI App'}) | Screenshot Uploaded`;
+    const txtReq = order_id || (cleanUtr ? `UPI_${cleanUtr}` : `UPI_IMG_${Date.now()}`);
     const cleanPhone = String(phone || '').replace(/\D/g, '').slice(-10);
 
     try {
       let updated = false;
       if (order_id) {
-        const [upd] = await db.query(
-          `UPDATE user_auto_deposite SET txt_id = ?, transaction_note = CONCAT(transaction_note, ' | UTR: ', ?) WHERE txt_request = ? AND (username = ? OR RIGHT(username, 10) = ?)`,
-          [cleanUtr, cleanUtr, order_id, phone, cleanPhone || phone]
-        );
-        if (upd.affectedRows > 0) updated = true;
+        if (cleanUtr) {
+          const [upd] = await db.query(
+            `UPDATE user_auto_deposite SET txt_id = ?, transaction_note = CONCAT(transaction_note, ' | UTR: ', ?) WHERE txt_request = ? AND (username = ? OR RIGHT(username, 10) = ?)`,
+            [cleanUtr, cleanUtr, order_id, phone, cleanPhone || phone]
+          );
+          if (upd.affectedRows > 0) updated = true;
+        } else {
+          const [upd] = await db.query(
+            `UPDATE user_auto_deposite SET transaction_note = CONCAT(transaction_note, ' | Screenshot Uploaded') WHERE txt_request = ? AND (username = ? OR RIGHT(username, 10) = ?)`,
+            [order_id, phone, cleanPhone || phone]
+          );
+          if (upd.affectedRows > 0) updated = true;
+        }
       }
       if (!updated) {
         await db.query(
           `INSERT INTO user_auto_deposite (username, transaction_note, amount, txt_request, txt_id, txt_date, status)
            VALUES (?, ?, ?, ?, ?, ?, '0')`,
-          [phone, autoNote, amtNum, txtReq, cleanUtr, todayDateTime]
+          [phone, autoNote, amtNum, txtReq, cleanUtr || '0', todayDateTime]
         );
       }
     } catch (depErr) {
@@ -794,14 +811,14 @@ exports.submitUpiFundRequest = async (req, res) => {
         event: 'new_deposit',
         user: phone,
         amount: amtNum,
-        utr: cleanUtr,
+        utr: cleanUtr || '',
         message: `New Deposit Request: ₹${amtNum} from ${phone}`
       });
     } catch (wsErr) {}
 
     return res.json({
       success: '1',
-      msg: 'Deposit Request with UTR submitted successfully! Wallet will be credited shortly upon admin verification.'
+      msg: 'Deposit Request submitted successfully! Wallet will be credited shortly upon admin verification.'
     });
   } catch (err) {
     console.error('submitUpiFundRequest error:', err);

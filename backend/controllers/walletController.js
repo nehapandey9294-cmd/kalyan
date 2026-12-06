@@ -110,6 +110,10 @@ exports.submitFundRequest = async (req, res) => {
     return res.json({ success: '0', msg: 'Valid amount is required.' });
   }
 
+  if (!image || typeof image !== 'string' || image.trim() === '') {
+    return res.json({ success: '0', msg: 'Payment screenshot is required. Please upload your payment screenshot.' });
+  }
+
   try {
     let receipe_image = '';
     

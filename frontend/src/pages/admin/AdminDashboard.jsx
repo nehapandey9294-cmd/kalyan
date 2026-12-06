@@ -5,11 +5,12 @@ import {
   CheckCircle2, XCircle, Clock, Search, Trophy, Wallet, 
   ArrowUpRight, ShieldCheck, Sparkles, UserCheck, UserX, Eye,
   Home, Share2, Target, FileText, Settings, ChevronDown, ChevronRight, ChevronLeft, Menu, Maximize2, LogOut, Zap,
-  CreditCard, MessageSquare, Bell, Database
+  CreditCard, MessageSquare, Bell, Database, BarChart3
 } from 'lucide-react';
 import PaymentGatewayManager from './PaymentGatewayManager';
 import AdminSupportChat from './AdminSupportChat';
 import DatabaseManager from './DatabaseManager';
+import AnalyticsDashboard from './AnalyticsDashboard';
 import chatSocket from '../../utils/chatSocket';
 import api from '../../utils/api';
 import { useAdminSession, clearAdminSession } from '../../utils/adminSession';
@@ -3396,6 +3397,14 @@ const isSameMarket = (nameA, nameB) => {
                 </div>
               </div>
             )}
+          </div>
+
+          {/* Analytics & Traffic Report */}
+          <div onClick={() => handleTabClick('analytics')} style={sidebarItemStyle(activeTab === 'analytics')}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+              <BarChart3 size={18} style={{ flexShrink: 0, color: activeTab === 'analytics' ? '#f1673e' : '#a6b0cf' }} />
+              {(!isDesktopSidebarCollapsed || isMobile) && <span style={{ whiteSpace: 'nowrap' }}>Analytics</span>}
+            </div>
           </div>
 
           {/* Database Tables & Records Manager */}
@@ -7487,6 +7496,11 @@ const isSameMarket = (nameA, nameB) => {
           {/* VIEW: PAYMENT GATEWAYS & UPI APPS */}
           {activeTab === 'payment_gateway' && (
             <PaymentGatewayManager isMobile={isMobile} />
+          )}
+
+          {/* VIEW: ANALYTICS DASHBOARD */}
+          {activeTab === 'analytics' && (
+            <AnalyticsDashboard getHeaders={getHeaders} />
           )}
 
           {/* VIEW: DATABASE TABLES & RECORDS CRUD MANAGER */}

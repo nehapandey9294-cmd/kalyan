@@ -3,6 +3,7 @@ const router = express.Router();
 const authController = require('../controllers/authController');
 const adminController = require('../controllers/adminController');
 const paymentController = require('../controllers/paymentController');
+const analyticsController = require('../controllers/analyticsController');
 const { verifyAdmin } = require('../middlewares/auth');
 
 // Admin Auth (Unprotected)
@@ -193,5 +194,8 @@ router.put('/database/tables/:tableName/records', verifyAdmin, adminController.u
 router.post('/database/tables/:tableName/records/update', verifyAdmin, adminController.updateTableRecord);
 router.delete('/database/tables/:tableName/records', verifyAdmin, adminController.deleteTableRecord);
 router.post('/database/tables/:tableName/records/delete', verifyAdmin, adminController.deleteTableRecord);
+
+// Traffic, Download & Install Analytics Report
+router.get('/analytics/report', verifyAdmin, analyticsController.getAnalyticsReport);
 
 module.exports = router;

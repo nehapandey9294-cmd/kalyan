@@ -142,11 +142,62 @@ let allRates = [];
 let currentFilter = 'all';
 let searchQuery = '';
 
+// Dedicated Analytics Tracking Helper
+function trackLandingAnalytics(eventType) {
+  try {
+    const key = 'km_analytics_sid';
+    let sid = '';
+    try {
+      sid = localStorage.getItem(key) || '';
+      if (!sid) {
+        sid = 'km_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem(key, sid);
+      }
+    } catch (err) {
+      sid = 'km_' + Date.now();
+    }
+    const urlParams = new URLSearchParams(window.location.search);
+    const payload = JSON.stringify({
+      event_type: eventType,
+      session_id: sid,
+      source_url: document.referrer || '',
+      landing_url: window.location.href || '',
+      page_name: 'landing',
+      utm_source: urlParams.get('utm_source') || '',
+      utm_medium: urlParams.get('utm_medium') || '',
+      utm_campaign: urlParams.get('utm_campaign') || ''
+    });
+    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const primaryUrl = isLocal ? 'http://localhost:5000/api/analytics/track' : '/api/analytics/track';
+    fetch(primaryUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: payload,
+      keepalive: true
+    }).catch(() => {
+      fetch('https://user-and-admin.onrender.com/api/analytics/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+        keepalive: true
+      }).catch(() => {});
+    });
+  } catch (err) {}
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => trackLandingAnalytics('visit'));
+} else {
+  trackLandingAnalytics('visit');
+}
+
 // Dedicated APK Trigger Helper (downloads the stored APK file from apk/ folder)
 function triggerApkDownload(e) {
   if (e) {
     e.preventDefault();
   }
+  trackLandingAnalytics('click');
+  trackLandingAnalytics('download');
   const a = document.createElement('a');
   a.href = APK_STORE_FILE;
   a.setAttribute('download', 'Kalyan-Matka.apk');
@@ -622,6 +673,8 @@ function initEventListeners() {
     if (btn) {
       btn.setAttribute('href', APK_STORE_FILE);
       btn.setAttribute('download', 'Kalyan-Matka.apk');
+      trackLandingAnalytics('click');
+      trackLandingAnalytics('download');
     }
   });
 

@@ -122,7 +122,7 @@ const AddFund = () => {
   const validateUtr = (val) => {
     const clean = String(val || '').replace(/\D/g, '').trim();
     if (!clean) {
-      return { isValid: false, msg: 'Please enter the 12-digit UTR reference number.' };
+      return { isValid: true, msg: '', clean: '' };
     }
     if (clean.length !== 12) {
       return { isValid: false, msg: `UTR number must be exactly 12 digits (currently ${clean.length} digits).` };
@@ -533,7 +533,7 @@ const AddFund = () => {
     }
   };
 
-  // Manual fallback: Submit UTR in case auto verification needs manual reference
+  // Submit Payment Proof (Screenshot required, UTR optional)
   const handleSubmitUtr = async (e, fromScreen = 'active') => {
     e.preventDefault();
     setUtrError('');
@@ -541,7 +541,22 @@ const AddFund = () => {
     setError('');
     setMsg('');
 
-    // 1. Validate UTR Reference Number
+    // 1. Validate Payment Screenshot (Required)
+    if (!screenshotBase64 || screenshotBase64.trim() === '') {
+      setFileError('Payment screenshot is required. Please upload your payment screenshot.');
+      if (fromScreen === 'manual' && manualFileInputRef.current) {
+        manualFileInputRef.current.focus();
+        manualFileInputRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else if (fromScreen === 'direct' && directFileInputRef.current) {
+        directFileInputRef.current.focus();
+      } else if (fileInputRef.current) {
+        fileInputRef.current.focus();
+      }
+      if (fromScreen === 'active') setShowManualSection(true);
+      return;
+    }
+
+    // 2. Validate UTR Reference Number (Optional - validate format only if provided)
     const utrCheck = validateUtr(utrNo);
     if (!utrCheck.isValid) {
       setUtrError(utrCheck.msg);
@@ -607,18 +622,24 @@ const AddFund = () => {
       } else {
         if (fromScreen === 'active') setShowManualSection(true);
         if (fromScreen === 'direct') setShowDirectManualSection(true);
-        let friendlyMsg = res.data.msg || 'Invalid UTR reference number. Please check and re-enter.';
+        let friendlyMsg = res.data.msg || 'Unable to submit deposit request. Please check your payment screenshot and try again.';
         if (typeof friendlyMsg === 'string' && /column|sql|table|out of range|row \d|syntax|query|database|foreign key/i.test(friendlyMsg)) {
-          friendlyMsg = 'Unable to process deposit request right now. Please check your 12-digit UTR reference number or contact Support.';
+          friendlyMsg = 'Unable to process deposit request right now. Please check your details or contact Support.';
         }
-        setUtrError(friendlyMsg);
+        if (/screenshot|image/i.test(friendlyMsg)) {
+          setFileError(friendlyMsg);
+        } else if (/utr/i.test(friendlyMsg)) {
+          setUtrError(friendlyMsg);
+        } else {
+          setError(friendlyMsg);
+        }
       }
     } catch (err) {
       console.error('Submit fund error:', err);
       if (fromScreen === 'active') setShowManualSection(true);
       if (fromScreen === 'direct') setShowDirectManualSection(true);
 
-      let userFriendlyMsg = 'Unable to submit deposit request right now. Please check your 12-digit UTR reference number or contact Support.';
+      let userFriendlyMsg = 'Unable to submit deposit request right now. Please check your payment screenshot or contact Support.';
       const rawError = err.response?.data?.msg || err.response?.data?.error || err.message;
       if (rawError && typeof rawError === 'string') {
         const isDbError = /column|sql|table|out of range|row \d|syntax|query|database|foreign key/i.test(rawError);
@@ -626,7 +647,13 @@ const AddFund = () => {
           userFriendlyMsg = rawError;
         }
       }
-      setUtrError(userFriendlyMsg);
+      if (/screenshot|image/i.test(userFriendlyMsg)) {
+        setFileError(userFriendlyMsg);
+      } else if (/utr/i.test(userFriendlyMsg)) {
+        setUtrError(userFriendlyMsg);
+      } else {
+        setError(userFriendlyMsg);
+      }
     } finally {
       setSubmittingUtr(false);
     }
@@ -1458,7 +1485,7 @@ const AddFund = () => {
                 <form onSubmit={(e) => handleSubmitUtr(e, 'active')}>
                   <div className="form-group" style={{ marginBottom: '16px' }}>
                     <label className="form-label" style={{ fontSize: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontWeight: '700' }}>12-Digit UTR / Transaction ID *</span>
+                      <span style={{ fontWeight: '700' }}>12-Digit UTR / Transaction ID (Optional)</span>
                       {utrNo && (
                         <span style={{
                           fontSize: '0.74rem',
@@ -1490,7 +1517,6 @@ const AddFund = () => {
                       value={utrNo}
                       onChange={handleUtrChange}
                       onBlur={handleUtrBlur}
-                      required
                     />
 
                     {/* Inline Validation Message Near UTR Field */}
@@ -1522,7 +1548,7 @@ const AddFund = () => {
                   {/* Payment Screenshot File Input with Validation */}
                   <div className="form-group" style={{ marginBottom: '18px' }}>
                     <label className="form-label" style={{ fontSize: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontWeight: '700' }}>Payment Screenshot (Optional)</span>
+                      <span style={{ fontWeight: '700' }}>Payment Screenshot *</span>
                       <span style={{ fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.45)' }}>JPG, PNG, WEBP (Max 5MB)</span>
                     </label>
 
@@ -1538,6 +1564,7 @@ const AddFund = () => {
                           fontSize: '0.85rem'
                         }}
                         onChange={handleFileChange}
+                        required
                       />
                     ) : (
                       <div style={{
@@ -1616,7 +1643,7 @@ const AddFund = () => {
 
                   <button
                     type="submit"
-                    disabled={submittingUtr || !utrNo}
+                    disabled={submittingUtr || !screenshotBase64}
                     className="btn-gold"
                     style={{
                       width: '100%',
@@ -1625,8 +1652,8 @@ const AddFund = () => {
                       fontSize: '0.95rem',
                       fontWeight: '800',
                       letterSpacing: '0.02em',
-                      cursor: utrNo ? 'pointer' : 'not-allowed',
-                      opacity: utrNo ? 1 : 0.6,
+                      cursor: screenshotBase64 ? 'pointer' : 'not-allowed',
+                      opacity: screenshotBase64 ? 1 : 0.6,
                       boxShadow: '0 4px 15px rgba(214, 190, 102, 0.3)',
                       display: 'flex',
                       alignItems: 'center',
@@ -2279,7 +2306,7 @@ const AddFund = () => {
                 {/* 12-Digit UTR Reference Input */}
                 <div className="form-group" style={{ marginBottom: '18px' }}>
                   <label className="form-label" style={{ fontSize: '0.84rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontWeight: '700' }}>12-Digit UTR / Ref No *</span>
+                    <span style={{ fontWeight: '700' }}>12-Digit UTR / Ref No (Optional)</span>
                     {utrNo && (
                       <span style={{
                         fontSize: '0.74rem',
@@ -2312,7 +2339,6 @@ const AddFund = () => {
                     value={utrNo}
                     onChange={handleUtrChange}
                     onBlur={handleUtrBlur}
-                    required
                   />
                   {utrError ? (
                     <div style={{
@@ -2341,7 +2367,7 @@ const AddFund = () => {
                 {/* Payment Screenshot Upload */}
                 <div className="form-group" style={{ marginBottom: '22px' }}>
                   <label className="form-label" style={{ fontSize: '0.84rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontWeight: '700' }}>Payment Screenshot (Optional)</span>
+                    <span style={{ fontWeight: '700' }}>Payment Screenshot *</span>
                     <span style={{ fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.45)' }}>JPG, PNG, WEBP (Max 5MB)</span>
                   </label>
 
@@ -2357,6 +2383,7 @@ const AddFund = () => {
                         fontSize: '0.85rem'
                       }}
                       onChange={handleFileChange}
+                      required
                     />
                   ) : (
                     <div style={{
@@ -2434,7 +2461,7 @@ const AddFund = () => {
                 {/* Submit Deposit Request Button */}
                 <button
                   type="submit"
-                  disabled={submittingUtr || !utrNo || !amount || parseFloat(amount) <= 0}
+                  disabled={submittingUtr || !screenshotBase64 || !amount || parseFloat(amount) <= 0}
                   className="btn-gold"
                   style={{
                     width: '100%',
@@ -2443,8 +2470,8 @@ const AddFund = () => {
                     fontSize: '1.05rem',
                     fontWeight: '800',
                     letterSpacing: '0.03em',
-                    cursor: (submittingUtr || !utrNo || !amount) ? 'not-allowed' : 'pointer',
-                    opacity: (utrNo && amount) ? 1 : 0.65,
+                    cursor: (submittingUtr || !screenshotBase64 || !amount) ? 'not-allowed' : 'pointer',
+                    opacity: (screenshotBase64 && amount) ? 1 : 0.65,
                     boxShadow: '0 8px 24px rgba(214, 190, 102, 0.35)',
                     display: 'flex',
                     alignItems: 'center',

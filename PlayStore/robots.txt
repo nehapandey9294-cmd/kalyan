@@ -1,4 +1,4 @@
-# Robots.txt for Kalyan Matka Google Play Store Portal
+# Robots.txt for Kalyan Matka Official Website & PlayStore Portal
 User-agent: *
 Allow: /
 Allow: /PlayStore/
@@ -7,5 +7,4 @@ Allow: /PlayStore/index.html
 Allow: /PlayStore/Kalyan-Matka.apk
 Allow: /PlayStore/assets/
 
-Sitemap: https://user-and-admin.onrender.com/PlayStore/sitemap.xml
-
+Sitemap: https://kalyanmatka.website/sitemap.xml
