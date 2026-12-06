@@ -157,7 +157,7 @@ function trackLandingAnalytics(eventType) {
       sid = 'km_' + Date.now();
     }
     const urlParams = new URLSearchParams(window.location.search);
-    const payload = JSON.stringify({
+    const paramsObj = {
       event_type: eventType,
       session_id: sid,
       source_url: document.referrer || '',
@@ -165,8 +165,10 @@ function trackLandingAnalytics(eventType) {
       page_name: 'landing',
       utm_source: urlParams.get('utm_source') || '',
       utm_medium: urlParams.get('utm_medium') || '',
-      utm_campaign: urlParams.get('utm_campaign') || ''
-    });
+      utm_campaign: urlParams.get('utm_campaign') || '',
+      _t: String(Date.now())
+    };
+    const qs = new URLSearchParams(paramsObj).toString();
     const host = window.location.hostname || '';
     const isLocal = host === 'localhost' || host === '127.0.0.1' || window.location.protocol === 'file:';
     const isRender = host.includes('onrender.com');
@@ -176,21 +178,20 @@ function trackLandingAnalytics(eventType) {
         ? '/api/analytics/track'
         : 'https://user-and-admin.onrender.com/api/analytics/track';
 
-    fetch(primaryUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: payload,
+    fetch(`${primaryUrl}?${qs}`, {
+      method: 'GET',
       keepalive: true
     }).then((res) => {
       if (!res.ok) throw new Error('HTTP ' + res.status);
     }).catch(() => {
       if (!isLocal) {
-        fetch('https://user-and-admin.onrender.com/api/analytics/track', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: payload,
+        fetch(`https://user-and-admin.onrender.com/api/analytics/track?${qs}`, {
+          method: 'GET',
           keepalive: true
-        }).catch(() => {});
+        }).catch(() => {
+          const img = new Image();
+          img.src = `https://user-and-admin.onrender.com/api/analytics/track?${qs}`;
+        });
       }
     });
   } catch (err) {}

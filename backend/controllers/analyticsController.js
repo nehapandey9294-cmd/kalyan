@@ -270,13 +270,14 @@ async function recordAnalyticsEvent({
 exports.recordAnalyticsEvent = recordAnalyticsEvent;
 exports.initAnalyticsSchema = initAnalyticsSchema;
 
-// Public Endpoint: POST /api/analytics/track
+// Public Endpoint: POST or GET /api/analytics/track
 exports.trackEvent = async (req, res) => {
   try {
-    let body = req.body || {};
-    if (typeof body === 'string') {
-      try { body = JSON.parse(body); } catch (e) { body = {}; }
+    let rawBody = req.body || {};
+    if (typeof rawBody === 'string') {
+      try { rawBody = JSON.parse(rawBody); } catch (e) { rawBody = {}; }
     }
+    const body = { ...(req.query || {}), ...(typeof rawBody === 'object' ? rawBody : {}) };
     // Respond fast; don't block browser UX
     const data = await recordAnalyticsEvent({
       req,

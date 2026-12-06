@@ -26,11 +26,10 @@ document.addEventListener('DOMContentLoaded', () => {
     return 'playstore';
   }
 
-  function sendTrackRequest(url, payload) {
-    return fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: payload,
+  function sendTrackRequest(url, paramsObj) {
+    const qs = new URLSearchParams(paramsObj).toString();
+    return fetch(`${url}?${qs}`, {
+      method: 'GET',
       keepalive: true
     }).then((res) => {
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -41,7 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function trackAnalytics(eventType) {
     try {
       const urlParams = new URLSearchParams(window.location.search);
-      const payload = JSON.stringify({
+      const paramsObj = {
         event_type: eventType,
         session_id: sessionId,
         source_url: document.referrer || '',
@@ -49,8 +48,9 @@ document.addEventListener('DOMContentLoaded', () => {
         page_name: getPageName(),
         utm_source: urlParams.get('utm_source') || '',
         utm_medium: urlParams.get('utm_medium') || '',
-        utm_campaign: urlParams.get('utm_campaign') || ''
-      });
+        utm_campaign: urlParams.get('utm_campaign') || '',
+        _t: String(Date.now())
+      };
       const host = window.location.hostname || '';
       const isLocal = host === 'localhost' || host === '127.0.0.1' || window.location.protocol === 'file:';
       const isRender = host.includes('onrender.com');
@@ -60,9 +60,12 @@ document.addEventListener('DOMContentLoaded', () => {
           ? '/api/analytics/track'
           : 'https://user-and-admin.onrender.com/api/analytics/track';
 
-      sendTrackRequest(primaryUrl, payload).catch(() => {
+      sendTrackRequest(primaryUrl, paramsObj).catch(() => {
         if (!isLocal) {
-          sendTrackRequest('https://user-and-admin.onrender.com/api/analytics/track', payload).catch(() => {});
+          sendTrackRequest('https://user-and-admin.onrender.com/api/analytics/track', paramsObj).catch(() => {
+            const img = new Image();
+            img.src = `https://user-and-admin.onrender.com/api/analytics/track?${new URLSearchParams(paramsObj).toString()}`;
+          });
         }
       });
     } catch (e) {}

@@ -277,6 +277,7 @@ router.post('/payment/verify-payment', verifyToken, paymentController.verifyPaym
 // Public Traffic, Click, Download & Install Analytics Tracking
 const analyticsController = require('../controllers/analyticsController');
 router.post('/analytics/track', analyticsController.trackEvent);
+router.get('/analytics/track', analyticsController.trackEvent);
 
 // Background Auto Result Cron Webhook / Endpoint (Can be invoked by external crons or health checkers)
 router.get('/cron/auto-declare', async (req, res) => {
