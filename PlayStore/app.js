@@ -26,6 +26,18 @@ document.addEventListener('DOMContentLoaded', () => {
     return 'playstore';
   }
 
+  function sendTrackRequest(url, payload) {
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: payload,
+      keepalive: true
+    }).then((res) => {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    });
+  }
+
   function trackAnalytics(eventType) {
     try {
       const urlParams = new URLSearchParams(window.location.search);
@@ -39,20 +51,19 @@ document.addEventListener('DOMContentLoaded', () => {
         utm_medium: urlParams.get('utm_medium') || '',
         utm_campaign: urlParams.get('utm_campaign') || ''
       });
-      const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      const primaryUrl = isLocal ? 'http://localhost:5000/api/analytics/track' : '/api/analytics/track';
-      fetch(primaryUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: payload,
-        keepalive: true
-      }).catch(() => {
-        fetch('https://user-and-admin.onrender.com/api/analytics/track', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: payload,
-          keepalive: true
-        }).catch(() => {});
+      const host = window.location.hostname || '';
+      const isLocal = host === 'localhost' || host === '127.0.0.1' || window.location.protocol === 'file:';
+      const isRender = host.includes('onrender.com');
+      const primaryUrl = isLocal
+        ? 'http://localhost:5000/api/analytics/track'
+        : isRender
+          ? '/api/analytics/track'
+          : 'https://user-and-admin.onrender.com/api/analytics/track';
+
+      sendTrackRequest(primaryUrl, payload).catch(() => {
+        if (!isLocal) {
+          sendTrackRequest('https://user-and-admin.onrender.com/api/analytics/track', payload).catch(() => {});
+        }
       });
     } catch (e) {}
   }
@@ -80,8 +91,8 @@ document.addEventListener('DOMContentLoaded', () => {
   if (installBtn) {
     installBtn.addEventListener('click', () => {
       trackAnalytics('click');
-      // Trigger real APK download immediately on click
-      triggerDownload();
+      // Slight delay so analytics beacon/fetch is never aborted by APK download
+      setTimeout(triggerDownload, 100);
 
       if (installState === 'idle') {
         installState = 'downloading';
@@ -119,7 +130,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 250);
       } else if (installState === 'installed') {
         showToast('Downloading Kalyan-Matka.apk again...');
-        triggerDownload();
+        trackAnalytics('download');
+        setTimeout(triggerDownload, 100);
       }
     });
   }

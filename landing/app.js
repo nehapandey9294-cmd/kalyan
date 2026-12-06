@@ -167,20 +167,31 @@ function trackLandingAnalytics(eventType) {
       utm_medium: urlParams.get('utm_medium') || '',
       utm_campaign: urlParams.get('utm_campaign') || ''
     });
-    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    const primaryUrl = isLocal ? 'http://localhost:5000/api/analytics/track' : '/api/analytics/track';
+    const host = window.location.hostname || '';
+    const isLocal = host === 'localhost' || host === '127.0.0.1' || window.location.protocol === 'file:';
+    const isRender = host.includes('onrender.com');
+    const primaryUrl = isLocal
+      ? 'http://localhost:5000/api/analytics/track'
+      : isRender
+        ? '/api/analytics/track'
+        : 'https://user-and-admin.onrender.com/api/analytics/track';
+
     fetch(primaryUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: payload,
       keepalive: true
+    }).then((res) => {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
     }).catch(() => {
-      fetch('https://user-and-admin.onrender.com/api/analytics/track', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: payload,
-        keepalive: true
-      }).catch(() => {});
+      if (!isLocal) {
+        fetch('https://user-and-admin.onrender.com/api/analytics/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+          keepalive: true
+        }).catch(() => {});
+      }
     });
   } catch (err) {}
 }

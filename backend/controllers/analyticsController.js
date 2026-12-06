@@ -273,7 +273,10 @@ exports.initAnalyticsSchema = initAnalyticsSchema;
 // Public Endpoint: POST /api/analytics/track
 exports.trackEvent = async (req, res) => {
   try {
-    const body = req.body || {};
+    let body = req.body || {};
+    if (typeof body === 'string') {
+      try { body = JSON.parse(body); } catch (e) { body = {}; }
+    }
     // Respond fast; don't block browser UX
     const data = await recordAnalyticsEvent({
       req,
