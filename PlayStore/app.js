@@ -3,7 +3,7 @@
  * Client-side Interactivity & UI Logic
  */
 
-document.addEventListener('DOMContentLoaded', () => {
+function initPlayStoreApp() {
   // 0. Analytics Tracking Helper (Visits, Clicks, Downloads, Referrer URL)
   const SESSION_KEY = 'km_analytics_sid';
   let sessionId = '';
@@ -29,8 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function sendTrackRequest(url, paramsObj) {
     const qs = new URLSearchParams(paramsObj).toString();
     return fetch(`${url}?${qs}`, {
-      method: 'GET',
-      keepalive: true
+      method: 'GET'
     }).then((res) => {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
@@ -312,4 +311,10 @@ document.addEventListener('DOMContentLoaded', () => {
     @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
   `;
   document.head.appendChild(styleTag);
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initPlayStoreApp);
+} else {
+  initPlayStoreApp();
+}

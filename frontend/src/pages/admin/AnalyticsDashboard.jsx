@@ -87,6 +87,28 @@ const AnalyticsDashboard = ({ getHeaders }) => {
     fetchReport('custom', startDate, endDate);
   };
 
+  const handleTestTracking = async () => {
+    setError('');
+    try {
+      const res = await api.get('/analytics/track', {
+        params: {
+          event_type: 'visit',
+          session_id: 'admin_test_' + Date.now(),
+          source_url: window.location.origin,
+          landing_url: window.location.href,
+          page_name: 'admin_test'
+        }
+      });
+      if (res.data?.success === '1') {
+        await fetchReport();
+      } else {
+        setError('Test tracking returned failure: ' + JSON.stringify(res.data));
+      }
+    } catch (err) {
+      setError('Test tracking error: ' + (err.response?.data?.msg || err.message));
+    }
+  };
+
   const summary = report?.summary || {
     total_visits: 0,
     unique_visitors: 0,
@@ -336,6 +358,25 @@ const AnalyticsDashboard = ({ getHeaders }) => {
               Apply
             </button>
           </form>
+
+          <button
+            type="button"
+            onClick={handleTestTracking}
+            disabled={loading}
+            title="Send a test visit event to verify database tracking"
+            style={{
+              padding: '7px 12px',
+              borderRadius: '8px',
+              border: '1px solid #a7f3d0',
+              backgroundColor: '#ecfdf5',
+              color: '#047857',
+              fontSize: '0.82rem',
+              fontWeight: '600',
+              cursor: 'pointer'
+            }}
+          >
+            Test Tracking
+          </button>
 
           <button
             type="button"

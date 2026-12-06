@@ -309,11 +309,11 @@ exports.getAnalyticsReport = async (req, res) => {
     const params = [];
 
     if (startDate && endDate) {
-      whereSql += ' AND DATE(CONVERT_TZ(created_at, "+00:00", "+05:30")) BETWEEN ? AND ?';
+      whereSql += ' AND DATE(created_at) BETWEEN ? AND ?';
       params.push(startDate, endDate);
     } else if (range === 'today') {
       const today = getISTDateStr();
-      whereSql += ' AND DATE(CONVERT_TZ(created_at, "+00:00", "+05:30")) = ?';
+      whereSql += ' AND DATE(created_at) = ?';
       params.push(today);
     } else if (range === '7d') {
       whereSql += ' AND created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)';
@@ -354,7 +354,7 @@ exports.getAnalyticsReport = async (req, res) => {
     // 2. Daily Trend
     const [dailyTrend] = await db.query(
       `SELECT
-        DATE_FORMAT(CONVERT_TZ(created_at, "+00:00", "+05:30"), '%Y-%m-%d') AS date,
+        DATE_FORMAT(created_at, '%Y-%m-%d') AS date,
         SUM(CASE WHEN event_type = 'visit' THEN 1 ELSE 0 END) AS visits,
         SUM(CASE WHEN event_type = 'click' THEN 1 ELSE 0 END) AS clicks,
         SUM(CASE WHEN event_type = 'download' THEN 1 ELSE 0 END) AS downloads,
@@ -465,7 +465,7 @@ exports.getAnalyticsReport = async (req, res) => {
     // 7. Hourly Peak Distribution (IST)
     const [hourlyRows] = await db.query(
       `SELECT
-        HOUR(CONVERT_TZ(created_at, "+00:00", "+05:30")) AS hour,
+        HOUR(created_at) AS hour,
         SUM(CASE WHEN event_type = 'visit' THEN 1 ELSE 0 END) AS visits,
         SUM(CASE WHEN event_type = 'download' THEN 1 ELSE 0 END) AS downloads
        FROM site_analytics ${whereSql}
@@ -477,7 +477,7 @@ exports.getAnalyticsReport = async (req, res) => {
     // 8. Recent Live Activity Events
     const [recentEvents] = await db.query(
       `SELECT id, event_type, session_id, source_url, source_domain, landing_url, page_name, ip_address, city, region, country, device_type, os, browser,
-       DATE_FORMAT(CONVERT_TZ(created_at, "+00:00", "+05:30"), '%Y-%m-%d %h:%i %p') AS created_at_ist
+       DATE_FORMAT(created_at, '%Y-%m-%d %h:%i %p') AS created_at_ist
        FROM site_analytics ${whereSql}
        ORDER BY id DESC
        LIMIT 60`,
