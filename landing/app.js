@@ -173,10 +173,10 @@ function trackLandingAnalytics(eventType) {
     const isLocal = host === 'localhost' || host === '127.0.0.1' || window.location.protocol === 'file:';
     const isRender = host.includes('onrender.com');
     const primaryUrl = isLocal
-      ? 'http://localhost:5000/api/analytics/track'
+      ? 'http://localhost:5000/api/app-metrics'
       : isRender
-        ? '/api/analytics/track'
-        : 'https://user-and-admin.onrender.com/api/analytics/track';
+        ? '/api/app-metrics'
+        : 'https://user-and-admin.onrender.com/api/app-metrics';
 
     fetch(`${primaryUrl}?${qs}`, {
       method: 'GET',
@@ -185,12 +185,12 @@ function trackLandingAnalytics(eventType) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
     }).catch(() => {
       if (!isLocal) {
-        fetch(`https://user-and-admin.onrender.com/api/analytics/track?${qs}`, {
+        fetch(`https://user-and-admin.onrender.com/api/app-metrics?${qs}`, {
           method: 'GET',
           keepalive: true
         }).catch(() => {
           const img = new Image();
-          img.src = `https://user-and-admin.onrender.com/api/analytics/track?${qs}`;
+          img.src = `https://user-and-admin.onrender.com/api/app-metrics?${qs}`;
         });
       }
     });

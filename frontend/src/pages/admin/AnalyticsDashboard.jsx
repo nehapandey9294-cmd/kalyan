@@ -90,7 +90,7 @@ const AnalyticsDashboard = ({ getHeaders }) => {
   const handleTestTracking = async () => {
     setError('');
     try {
-      const res = await api.get('/analytics/track', {
+      const res = await api.get('/app-metrics', {
         params: {
           event_type: 'visit',
           session_id: 'admin_test_' + Date.now(),

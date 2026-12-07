@@ -1,20 +1,22 @@
 import axios from 'axios';
 
 const getBaseURL = () => {
-  if (import.meta.env.VITE_API_URL) {
-    return import.meta.env.VITE_API_URL;
-  }
   if (typeof window !== 'undefined') {
     const host = window.location.hostname;
     if (host === 'localhost' || host === '127.0.0.1' || host.endsWith('.local')) {
       return 'http://localhost:5001/api';
     }
+    if (host.includes('onrender.com') || host.includes('kalyanmatka')) {
+      return `${window.location.origin}/api`;
+    }
     if (host.includes('airoapp.ai')) {
       return 'https://ww7ncvv5bk.c24.airoapp.ai/api';
     }
-    if (host.includes('gama567.biz')) {
-      return `${window.location.origin}/api`;
-    }
+  }
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL;
+  }
+  if (typeof window !== 'undefined') {
     return `${window.location.origin}/api`;
   }
   return 'http://localhost:5001/api';

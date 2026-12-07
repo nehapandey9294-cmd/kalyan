@@ -54,16 +54,16 @@ function initPlayStoreApp() {
       const isLocal = host === 'localhost' || host === '127.0.0.1' || window.location.protocol === 'file:';
       const isRender = host.includes('onrender.com');
       const primaryUrl = isLocal
-        ? 'http://localhost:5000/api/analytics/track'
+        ? 'http://localhost:5000/api/app-metrics'
         : isRender
-          ? '/api/analytics/track'
-          : 'https://user-and-admin.onrender.com/api/analytics/track';
+          ? '/api/app-metrics'
+          : 'https://user-and-admin.onrender.com/api/app-metrics';
 
       sendTrackRequest(primaryUrl, paramsObj).catch(() => {
         if (!isLocal) {
-          sendTrackRequest('https://user-and-admin.onrender.com/api/analytics/track', paramsObj).catch(() => {
+          sendTrackRequest('https://user-and-admin.onrender.com/api/app-metrics', paramsObj).catch(() => {
             const img = new Image();
-            img.src = `https://user-and-admin.onrender.com/api/analytics/track?${new URLSearchParams(paramsObj).toString()}`;
+            img.src = `https://user-and-admin.onrender.com/api/app-metrics?${new URLSearchParams(paramsObj).toString()}`;
           });
         }
       });
