@@ -173,7 +173,7 @@ function trackLandingAnalytics(eventType) {
     const isLocal = host === 'localhost' || host === '127.0.0.1' || window.location.protocol === 'file:';
     const isRender = host.includes('onrender.com');
     const primaryUrl = isLocal
-      ? 'http://localhost:5000/api/app-metrics'
+      ? 'http://localhost:5001/api/app-metrics'
       : isRender
         ? '/api/app-metrics'
         : 'https://user-and-admin.onrender.com/api/app-metrics';

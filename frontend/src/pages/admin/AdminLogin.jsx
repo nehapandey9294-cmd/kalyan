@@ -47,7 +47,7 @@ const AdminLogin = ({ setAdminAuth }) => {
       }
     } catch (err) {
       console.error(err);
-      setError('Invalid username, email or password');
+      setError(err.response?.data?.msg || err.message || 'Unable to connect to server. Please try again.');
     } finally {
       setLoading(false);
     }

@@ -290,10 +290,12 @@ exports.adminLogin = async (req, res) => {
     return res.json({ success: '0', msg: 'Username/Email and Password are required!' });
   }
 
+  const cleanUsername = String(username).trim();
+
   try {
     const [admins] = await db.query(
-      'SELECT * FROM admin WHERE (email = ? OR mobile = ?) AND password = ?',
-      [username, username, password]
+      'SELECT * FROM admin WHERE (TRIM(email) = ? OR TRIM(mobile) = ?) AND password = ?',
+      [cleanUsername, cleanUsername, password]
     );
 
     if (admins.length === 0) {

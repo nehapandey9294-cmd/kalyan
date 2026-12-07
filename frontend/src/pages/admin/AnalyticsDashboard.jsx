@@ -17,6 +17,7 @@ import {
   Monitor
 } from 'lucide-react';
 import api from '../../utils/api';
+import DataTable from '../../components/common/DataTable';
 
 const EVENT_COLORS = {
   visit: { bg: '#eef2ff', text: '#4338ca', border: '#c7d2fe', line: '#556ee6', label: 'Visit' },
@@ -862,13 +863,17 @@ const AnalyticsDashboard = ({ getHeaders }) => {
         </div>
       </div>
 
-      {/* 6. LIVE ACTIVITY EVENT LOG */}
-      <div style={cardStyle}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
-          <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '700', color: '#1e293b' }}>
-            Recent Live Activity Log
-          </h3>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+      {/* 6. LIVE ACTIVITY EVENT LOG (DataTable) */}
+      <DataTable
+        headerTitle="Recent Live Activity Log"
+        searchPlaceholder="Filter city, URL, IP, source..."
+        loading={loading && !report}
+        defaultPageSize={10}
+        pageSizeOptions={[10, 25, 50, 100]}
+        emptyMessage="No matching analytics events found."
+        data={report?.recent_events ? (eventFilter === 'all' ? report.recent_events : report.recent_events.filter((e) => e.event_type === eventFilter)) : []}
+        actions={
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
             {['all', 'visit', 'click', 'download', 'install'].map((ev) => (
               <button
                 key={ev}
@@ -889,88 +894,89 @@ const AnalyticsDashboard = ({ getHeaders }) => {
                 {ev}
               </button>
             ))}
-            <input
-              type="text"
-              placeholder="Filter city, URL, IP..."
-              value={eventSearch}
-              onChange={(e) => setEventSearch(e.target.value)}
-              style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid #e2e8f0', fontSize: '0.8rem' }}
-            />
           </div>
-        </div>
-
-        <div style={{ overflowX: 'auto', maxHeight: '380px' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
-            <thead>
-              <tr style={{ backgroundColor: '#f8fafc', borderBottom: '2px solid #e2e8f0', textAlign: 'left' }}>
-                <th style={{ padding: '10px 8px', color: '#475569' }}>Time (IST)</th>
-                <th style={{ padding: '10px 8px', color: '#475569' }}>Event</th>
-                <th style={{ padding: '10px 8px', color: '#475569' }}>City / Location</th>
-                <th style={{ padding: '10px 8px', color: '#475569' }}>Referrer / Source URL</th>
-                <th style={{ padding: '10px 8px', color: '#475569' }}>Page</th>
-                <th style={{ padding: '10px 8px', color: '#475569' }}>Device / OS</th>
-                <th style={{ padding: '10px 8px', color: '#475569' }}>IP</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredEvents.length === 0 ? (
-                <tr>
-                  <td colSpan="7" style={{ padding: '24px', textAlign: 'center', color: '#94a3b8' }}>
-                    No matching analytics events found.
-                  </td>
-                </tr>
-              ) : (
-                filteredEvents.map((ev) => {
-                  const badge = EVENT_COLORS[ev.event_type] || EVENT_COLORS.visit;
-                  return (
-                    <tr key={ev.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                      <td style={{ padding: '8px', whiteSpace: 'nowrap', color: '#64748b' }}>{ev.created_at_ist}</td>
-                      <td style={{ padding: '8px' }}>
-                        <span
-                          style={{
-                            padding: '2px 8px',
-                            borderRadius: '10px',
-                            fontSize: '0.72rem',
-                            fontWeight: '700',
-                            backgroundColor: badge.bg,
-                            color: badge.text,
-                            border: `1px solid ${badge.border}`
-                          }}
-                        >
-                          {badge.label}
-                        </span>
-                      </td>
-                      <td style={{ padding: '8px' }}>
-                        <strong style={{ color: '#1e293b' }}>{ev.city || 'Unknown'}</strong>
-                        {ev.region && ev.region !== 'Unknown' && (
-                          <span style={{ color: '#64748b', marginLeft: '4px', fontSize: '0.74rem' }}>
-                            ({ev.region})
-                          </span>
-                        )}
-                      </td>
-                      <td style={{ padding: '8px', maxWidth: '220px' }}>
-                        <div style={{ fontWeight: '600', color: '#334155' }}>{ev.source_domain || 'Direct'}</div>
-                        {ev.source_url && (
-                          <div title={ev.source_url} style={{ fontSize: '0.7rem', color: '#94a3b8', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {ev.source_url}
-                          </div>
-                        )}
-                      </td>
-                      <td style={{ padding: '8px', textTransform: 'uppercase', fontWeight: '600', color: '#475569' }}>
-                        {ev.page_name || 'playstore'}
-                      </td>
-                      <td style={{ padding: '8px', color: '#475569' }}>
-                        {ev.device_type} / {ev.os} ({ev.browser})
-                      </td>
-                      <td style={{ padding: '8px', fontFamily: 'monospace', color: '#64748b' }}>{ev.ip_address}</td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+        }
+        columns={[
+          {
+            key: 'created_at_ist',
+            title: 'Time (IST)',
+            render: (ev) => <span style={{ whiteSpace: 'nowrap', color: '#64748b', fontSize: '0.8rem' }}>{ev.created_at_ist}</span>
+          },
+          {
+            key: 'event_type',
+            title: 'Event',
+            render: (ev) => {
+              const badge = EVENT_COLORS[ev.event_type] || EVENT_COLORS.visit;
+              return (
+                <span
+                  style={{
+                    padding: '2px 9px',
+                    borderRadius: '10px',
+                    fontSize: '0.73rem',
+                    fontWeight: '700',
+                    backgroundColor: badge.bg,
+                    color: badge.text,
+                    border: `1px solid ${badge.border}`
+                  }}
+                >
+                  {badge.label}
+                </span>
+              );
+            }
+          },
+          {
+            key: 'city',
+            title: 'City / Location',
+            render: (ev) => (
+              <div>
+                <strong style={{ color: '#1e293b' }}>{ev.city || 'Unknown'}</strong>
+                {ev.region && ev.region !== 'Unknown' && (
+                  <span style={{ color: '#64748b', marginLeft: '4px', fontSize: '0.74rem' }}>
+                    ({ev.region})
+                  </span>
+                )}
+              </div>
+            )
+          },
+          {
+            key: 'source_domain',
+            title: 'Referrer / Source URL',
+            render: (ev) => (
+              <div style={{ maxWidth: '220px' }}>
+                <div style={{ fontWeight: '600', color: '#334155' }}>{ev.source_domain || 'Direct'}</div>
+                {ev.source_url && (
+                  <div title={ev.source_url} style={{ fontSize: '0.7rem', color: '#94a3b8', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {ev.source_url}
+                  </div>
+                )}
+              </div>
+            )
+          },
+          {
+            key: 'page_name',
+            title: 'Page',
+            render: (ev) => (
+              <span style={{ textTransform: 'uppercase', fontWeight: '600', color: '#475569', fontSize: '0.78rem' }}>
+                {ev.page_name || 'playstore'}
+              </span>
+            )
+          },
+          {
+            key: 'os',
+            title: 'Device / OS',
+            render: (ev) => (
+              <span style={{ color: '#475569', fontSize: '0.8rem' }}>
+                {ev.device_type} / {ev.os} ({ev.browser})
+              </span>
+            )
+          },
+          {
+            key: 'ip_address',
+            title: 'IP',
+            render: (ev) => <span style={{ fontFamily: 'monospace', color: '#64748b', fontSize: '0.8rem' }}>{ev.ip_address}</span>
+          }
+        ]}
+      />
     </div>
   );
 };
