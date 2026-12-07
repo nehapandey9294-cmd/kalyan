@@ -7,6 +7,15 @@ const getWsURL = () => {
   if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
     return `${protocol}//${window.location.hostname}:5001/ws/chat`;
   }
+  // If API baseURL points to a different backend host, use that host for WebSocket too
+  try {
+    const base = api?.defaults?.baseURL || '';
+    if (/^https?:\/\//i.test(base)) {
+      const u = new URL(base);
+      const wsProto = u.protocol === 'https:' ? 'wss:' : 'ws:';
+      return `${wsProto}//${u.host}/ws/chat`;
+    }
+  } catch (e) {}
   return `${protocol}//${window.location.host}/ws/chat`;
 };
 
@@ -27,6 +36,8 @@ class ChatSocketManager {
     };
     this.reconnectTimer = null;
     this.heartbeatInterval = null;
+    this.consecutiveFailures = 0;
+    this.hasEverConnected = false;
   }
 
   init({ phone, role = 'user', name = '' }) {
@@ -66,6 +77,8 @@ class ChatSocketManager {
 
       this.ws.onopen = () => {
         this.isConnected = true;
+        this.consecutiveFailures = 0;
+        this.hasEverConnected = true;
         this.notifyStatus('connected');
 
         // Authenticate with server
@@ -98,6 +111,7 @@ class ChatSocketManager {
         this.isConnected = false;
         this.notifyStatus('disconnected');
         clearInterval(this.heartbeatInterval);
+        this.consecutiveFailures += 1;
         this.scheduleReconnect();
       };
 
@@ -113,9 +127,13 @@ class ChatSocketManager {
 
   scheduleReconnect() {
     clearTimeout(this.reconnectTimer);
+    if (!this.hasEverConnected && this.consecutiveFailures >= 3) {
+      return;
+    }
+    const delay = Math.min(60000, 3000 * Math.pow(2, Math.max(0, this.consecutiveFailures - 1)));
     this.reconnectTimer = setTimeout(() => {
       this.connect();
-    }, 3000);
+    }, delay);
   }
 
   sendRaw(obj) {

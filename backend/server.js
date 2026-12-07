@@ -193,6 +193,7 @@ if (fs.existsSync(frontendDistPath)) {
       req.path.startsWith('/api') ||
       req.path.startsWith('/uploads') ||
       req.path.startsWith('/apk') ||
+      req.path.startsWith('/ws') ||
       req.path.startsWith('/health')
     ) {
       return next();
