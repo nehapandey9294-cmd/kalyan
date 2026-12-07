@@ -1,13 +1,18 @@
 import axios from 'axios';
 
+const LIVE_BACKEND_API_URL = 'https://kalyan-dgpg.onrender.com/api';
+
 const getBaseURL = () => {
   if (typeof window !== 'undefined') {
     const host = window.location.hostname;
     if (host === 'localhost' || host === '127.0.0.1' || host.endsWith('.local')) {
       return 'http://localhost:5001/api';
     }
-    if (host.includes('onrender.com') || host.includes('kalyanmatka')) {
+    if (host === 'kalyan-dgpg.onrender.com') {
       return `${window.location.origin}/api`;
+    }
+    if (host.includes('onrender.com') || host.includes('kalyanmatka')) {
+      return LIVE_BACKEND_API_URL;
     }
     if (host.includes('airoapp.ai')) {
       return 'https://ww7ncvv5bk.c24.airoapp.ai/api';
@@ -16,10 +21,7 @@ const getBaseURL = () => {
   if (import.meta.env.VITE_API_URL) {
     return import.meta.env.VITE_API_URL;
   }
-  if (typeof window !== 'undefined') {
-    return `${window.location.origin}/api`;
-  }
-  return 'http://localhost:5001/api';
+  return LIVE_BACKEND_API_URL;
 };
 
 const api = axios.create({

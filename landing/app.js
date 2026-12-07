@@ -171,12 +171,12 @@ function trackLandingAnalytics(eventType) {
     const qs = new URLSearchParams(paramsObj).toString();
     const host = window.location.hostname || '';
     const isLocal = host === 'localhost' || host === '127.0.0.1' || window.location.protocol === 'file:';
-    const isRender = host.includes('onrender.com');
+    const isBackendHost = host === 'kalyan-dgpg.onrender.com';
     const primaryUrl = isLocal
       ? 'http://localhost:5001/api/app-metrics'
-      : isRender
+      : isBackendHost
         ? '/api/app-metrics'
-        : 'https://user-and-admin.onrender.com/api/app-metrics';
+        : 'https://kalyan-dgpg.onrender.com/api/app-metrics';
 
     fetch(`${primaryUrl}?${qs}`, {
       method: 'GET',
