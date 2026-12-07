@@ -180,19 +180,10 @@ function trackLandingAnalytics(eventType) {
 
     fetch(`${primaryUrl}?${qs}`, {
       method: 'GET',
-      keepalive: true
-    }).then((res) => {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
+      mode: 'no-cors'
     }).catch(() => {
-      if (!isLocal) {
-        fetch(`https://user-and-admin.onrender.com/api/app-metrics?${qs}`, {
-          method: 'GET',
-          keepalive: true
-        }).catch(() => {
-          const img = new Image();
-          img.src = `https://user-and-admin.onrender.com/api/app-metrics?${qs}`;
-        });
-      }
+      const img = new Image();
+      img.src = `${primaryUrl}?${qs}`;
     });
   } catch (err) {}
 }

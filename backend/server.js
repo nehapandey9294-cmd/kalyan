@@ -8,8 +8,17 @@ const server = http.createServer(app);
 const { initChatSocket } = require('./socket/chatSocket');
 const PORT = process.env.PORT || 5000;
 
-// Enable CORS for frontend integration
-app.use(cors());
+// Enable CORS for frontend integration & cross-domain tracking (kalyanmatka.website -> Render)
+app.use(cors({ origin: '*', methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'] }));
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(200);
+  }
+  next();
+});
 
 // Parse JSON and URL-encoded bodies
 app.use(express.json({ limit: '50mb' }));

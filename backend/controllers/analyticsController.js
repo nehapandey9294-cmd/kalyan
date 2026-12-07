@@ -270,8 +270,10 @@ async function recordAnalyticsEvent({
 exports.recordAnalyticsEvent = recordAnalyticsEvent;
 exports.initAnalyticsSchema = initAnalyticsSchema;
 
-// Public Endpoint: POST or GET /api/analytics/track
+// Public Endpoint: POST or GET /api/analytics/track & /api/app-metrics
 exports.trackEvent = async (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
   try {
     let rawBody = req.body || {};
     if (typeof rawBody === 'string') {

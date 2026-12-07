@@ -29,10 +29,11 @@ function initPlayStoreApp() {
   function sendTrackRequest(url, paramsObj) {
     const qs = new URLSearchParams(paramsObj).toString();
     return fetch(`${url}?${qs}`, {
-      method: 'GET'
-    }).then((res) => {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json();
+      method: 'GET',
+      mode: 'no-cors'
+    }).catch(() => {
+      const img = new Image();
+      img.src = `${url}?${qs}`;
     });
   }
 
