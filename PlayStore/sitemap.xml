@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://kalyanmatka.website/</loc>
-    <lastmod>2026-12-06T14:25:00+05:30</lastmod>
+    <lastmod>2026-12-17T07:00:00+05:30</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -14,25 +14,61 @@
   </url>
   <url>
     <loc>https://kalyanmatka.website/kalyan-matka-apk-download.html</loc>
-    <lastmod>2026-12-06T14:25:00+05:30</lastmod>
+    <lastmod>2026-12-17T07:00:00+05:30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
     <loc>https://kalyanmatka.website/kalyan-matka-live-results.html</loc>
-    <lastmod>2026-12-06T14:25:00+05:30</lastmod>
+    <lastmod>2026-12-17T07:00:00+05:30</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
     <loc>https://kalyanmatka.website/kalyan-chart-panel-jodi.html</loc>
-    <lastmod>2026-12-06T14:25:00+05:30</lastmod>
+    <lastmod>2026-12-17T07:00:00+05:30</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
     <loc>https://kalyanmatka.website/gali-matka-bazar-results.html</loc>
-    <lastmod>2026-12-06T14:25:00+05:30</lastmod>
+    <lastmod>2026-12-17T07:00:00+05:30</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://kalyanmatka.website/satta-matka-king-dpboss-results.html</loc>
+    <lastmod>2026-12-17T07:00:00+05:30</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://kalyanmatka.website/time-bazar-milan-day-night-results.html</loc>
+    <lastmod>2026-12-17T07:00:00+05:30</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://kalyanmatka.website/rajdhani-day-night-main-bazar-chart.html</loc>
+    <lastmod>2026-12-17T07:00:00+05:30</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://kalyanmatka.website/sridevi-madhur-karnataka-matka-results.html</loc>
+    <lastmod>2026-12-17T07:00:00+05:30</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://kalyanmatka.website/220-patti-chart-single-jodi-pana-guide.html</loc>
+    <lastmod>2026-12-17T07:00:00+05:30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://kalyanmatka.website/kalyan-morning-night-matka-app.html</loc>
+    <lastmod>2026-12-17T07:00:00+05:30</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.90</priority>
   </url>

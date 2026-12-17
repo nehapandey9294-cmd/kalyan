@@ -23,6 +23,12 @@ function initPlayStoreApp() {
     if (p.includes('live-results')) return 'live-results';
     if (p.includes('chart-panel-jodi')) return 'kalyan-chart';
     if (p.includes('gali-matka-bazar')) return 'gali-bazar';
+    if (p.includes('satta-matka-king')) return 'satta-matka-dpboss';
+    if (p.includes('time-bazar-milan')) return 'time-milan';
+    if (p.includes('rajdhani-day-night')) return 'rajdhani-main-bazar';
+    if (p.includes('sridevi-madhur')) return 'sridevi-madhur';
+    if (p.includes('220-patti')) return '220-patti-guide';
+    if (p.includes('kalyan-morning-night')) return 'kalyan-morning-night';
     return 'playstore';
   }
 
